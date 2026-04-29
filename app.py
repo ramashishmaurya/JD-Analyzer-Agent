@@ -82,18 +82,13 @@ with col2:
         """)
 
         chain = prompt | llm
-
-        # ✅ FIX 1: st.write → st.write_stream
-        # st.write_stream() streaming text dikhata hai
-        # aur final response return karta hai
+        
         with st.spinner("Analyzing..."):
             with st.chat_message("assistant"):
                 response = st.write_stream(
                     chain.stream({"jd": jd, "skills": skills})
                 )
 
-        # ✅ FIX 2: response ab actual text hai
-        # write_stream() final string return karta hai
         st.session_state.chat_history.append(
             HumanMessage(content=f"JD: {jd}\nSkills: {skills}")
         )
@@ -103,14 +98,13 @@ with col2:
         st.session_state.analysis_done = True
 
     elif analyze_btn:
-        st.warning("JD aur Skills dono bharo pehle!")
+        st.warning("need to fill both skills and job description ")
 
 # ── Chat Section ──────────────────────────────
 if st.session_state.analysis_done:
     st.divider()
     st.subheader("💬 Follow-up Questions")
 
-    # Purane messages dikhao (pehle 2 skip — initial analysis)
     for msg in st.session_state.chat_history[2:]:
         if isinstance(msg, HumanMessage):
             with st.chat_message("user"):
@@ -121,7 +115,7 @@ if st.session_state.analysis_done:
 
     # New question
     user_q = st.chat_input(
-        "Kuch aur pucho... (e.g. AWS seekhne mein kitna time?)"
+        "ask somethings else ... (e.g. AWS seekhne mein kitna time?)"
     )
 
     if user_q:
@@ -133,7 +127,7 @@ if st.session_state.analysis_done:
         )
 
         with st.chat_message("assistant"):
-            # ✅ Yeh sahi tha — st.write_stream use ho raha hai
+           
             response = st.write_stream(
                 llm.stream(st.session_state.chat_history)
             )
